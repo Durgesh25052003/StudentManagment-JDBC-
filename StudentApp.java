@@ -21,7 +21,8 @@ public class StudentApp {
                 System.out.println("2) Update Student City");
                 System.out.println("3) Delete Student");
                 System.out.println("4) View All Students");
-                System.out.println("5) Exit");
+                System.out.println("5) Top Students");
+                System.out.println("6) Exit");
                 System.out.print("Enter choice: ");
                 int choice = sc.nextInt();
                 sc.nextLine();
@@ -44,7 +45,10 @@ public class StudentApp {
                         //Viewing function
                         viewStudents(conn,sc);
                         break;
-                    case 5:
+                    case 5 :
+                        getTopStudents(conn,sc);
+                        break;
+                    case 6:
                         System.out.println("Existing...");
                         conn.close();
                         System.exit(0);
@@ -140,15 +144,30 @@ public class StudentApp {
 
     static void viewStudents(Connection conn, Scanner sc){
         try{
-            String sql="SELECT * from classa";
+            /*String sql="SELECT * from classa";
             PreparedStatement ps= conn.prepareStatement(sql);
-            ResultSet rs= ps.executeQuery();
-            System.out.printf("%-5s  %-15s %-15s \n" ,"Name","Roll","Grade");
+            ResultSet rs= ps.executeQuery(); */
+            CallableStatement cs =conn.prepareCall("{ call getAllStudents()}");
+            ResultSet rs=cs.executeQuery();
+            System.out.printf("%-15s  %-20s   %-15s  %-15s \n" ,"Name","Roll","Grade" ,"Marks");
             while(rs.next()){
-                System.out.printf("%-5s %-15s %-15s \n" , rs.getString("Name"), rs.getInt("Roll"),rs.getString("Grade"));
+                System.out.printf("%-15s   %-20s  %-15s   %-15s \n" , rs.getString("Name"), rs.getInt("Roll"),rs.getString("Grade"), rs.getInt("marks"));
             }
         }catch(SQLException e){
+            System.out.println("Error Occured");
             e.printStackTrace();
+        }
+    }
+
+    public static void getTopStudents(Connection conn , Scanner sc) throws SQLException {
+        System.out.println("Enter the minimum Marks");
+        int minMarks= sc.nextInt();
+        CallableStatement cs= conn.prepareCall("{call getTopStudents(?)}");
+        cs.setInt(1,minMarks);
+        ResultSet rs=cs.executeQuery();
+        System.out.printf("%-15s  %-20s   %-15s  %-15s \n" ,"Name","Roll","Grade" ,"Marks");
+        while(rs.next()){
+            System.out.printf("%-15s   %-20s  %-15s   %-15s \n" , rs.getString("Name"), rs.getInt("Roll"),rs.getString("Grade"), rs.getInt("marks"));
         }
     }
 }
